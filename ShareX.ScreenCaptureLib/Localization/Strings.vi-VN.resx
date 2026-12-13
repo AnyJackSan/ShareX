@@ -433,6 +433,12 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>Vùng: E-líp</value>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>Đưa thanh công cụ về vị trí cố định</value>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>Di chuyển thanh công cụ cùng vùng chọn</value>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>Vùng: Tự vẽ</value>
   </data>

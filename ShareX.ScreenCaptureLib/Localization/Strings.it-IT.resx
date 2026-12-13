@@ -433,6 +433,12 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>Regione: Ellisse</value>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>Riporta la barra degli strumenti alla posizione fissa</value>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>Sposta la barra degli strumenti con la selezione</value>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>Regione: a mano libera</value>
   </data>

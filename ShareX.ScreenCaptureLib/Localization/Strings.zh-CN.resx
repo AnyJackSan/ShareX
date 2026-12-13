@@ -433,6 +433,12 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>区域：椭圆</value>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>切换为固定位置（默认顶部）</value>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>切换为跟随选区</value>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>区域：自由</value>
   </data>

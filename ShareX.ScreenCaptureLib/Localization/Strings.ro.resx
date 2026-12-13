@@ -433,6 +433,12 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>Regiune elipsă</value>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>Readuceți bara de instrumente în poziția fixă</value>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>Mutați bara de instrumente odată cu selecția</value>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>Regiune mână liberă</value>
   </data>

@@ -433,6 +433,12 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>領域: 楕円</value>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>ツールバーを固定位置に戻す</value>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>選択範囲に合わせてツールバーを移動</value>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>領域: フリーハンド</value>
   </data>

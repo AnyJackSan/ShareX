@@ -433,6 +433,12 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>दीर्घवृत्त क्षेत्र</value>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>टूलबार को उसकी तय जगह पर वापस लाएँ</value>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>टूलबार को चयन के साथ ले जाएँ</value>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>मुक्तहस्त क्षेत्र</value>
   </data>

@@ -433,6 +433,12 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>พื้นที่วงรี</value>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>ย้ายแถบเครื่องมือกลับไปยังตำแหน่งคงที่</value>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>ย้ายแถบเครื่องมือไปพร้อมกับพื้นที่ที่เลือก</value>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>พื้นที่วาดอิสระ</value>
   </data>

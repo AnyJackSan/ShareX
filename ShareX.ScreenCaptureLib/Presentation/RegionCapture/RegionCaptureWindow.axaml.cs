@@ -26,6 +26,7 @@
 #nullable enable
 
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -111,6 +112,12 @@ public partial class RegionCaptureWindow : Window
     private double _captureToolbarTop = double.NaN;
     private Size _positionedCaptureToolbarSize;
     private Size _positionedCaptureToolbarClientSize;
+    private Button _toolbarPlacementButton = null!;
+    private bool CanDockToolbar => _request?.EnableAnnotations == true && !IsQuickCapture && !IsMultiRegionMode;
+    private bool FollowSelection => CanDockToolbar && _request?.RegionCaptureOptions.ToolbarFollowsSelection == true;
+    private bool _toolbarDocked;
+    private bool _toolbarAboveSelection;
+    private double _toolbarFit = 1;
     private bool _draggingCaptureToolbar;
     private Point _captureToolbarDragOffset;
     // Until the user interacts with the capture, the toolbar follows the pointer to whichever monitor it is on.
@@ -360,6 +367,7 @@ public partial class RegionCaptureWindow : Window
         _regionResizeNodeCanvas = this.FindControl<AvaloniaCanvas>("RegionResizeNodeCanvas")!;
         _regionTransform = this.FindControl<LayoutTransformControl>("RegionTransform")!;
         _captureToolbar = this.FindControl<Grid>("CaptureToolbar")!;
+        _toolbarPlacementButton = this.FindControl<Button>("ToolbarPlacementButton")!;
         _captureToolbar.LayoutUpdated += OnCaptureToolbarLayoutUpdated;
         _captureToolbarScale = this.FindControl<LayoutTransformControl>("CaptureToolbarScale")!;
         _annotationToolbar = this.FindControl<AnnotationToolbar>("CaptureAnnotationToolbar")!;
@@ -405,6 +413,9 @@ public partial class RegionCaptureWindow : Window
         _annotationToolbar.DataContext = _viewModel.ToolbarAdapter;
         _editorWorkspace.AttachHostAnnotationToolbar(_annotationToolbar);
         _annotationToolbar.IsVisible = _request.EnableAnnotations;
+        // Quick capture completes on release and multiple regions have no single anchor.
+        _toolbarPlacementButton.IsVisible = CanDockToolbar;
+        UpdateToolbarPlacementButton();
         _annotationToolbar.ShowToolOptions = false;
 
         if (_request.RegionCaptureOptions.CompactToolbar)
@@ -970,6 +981,7 @@ public partial class RegionCaptureWindow : Window
         }
         else
         {
+            UpdateToolbarDock();
             SetRegionResizeNodesVisible(CanResizeSelection());
             UpdateHover(_lastPointerPoint);
             UpdateHud(_lastPointerPoint);
@@ -1335,7 +1347,7 @@ public partial class RegionCaptureWindow : Window
     /// <summary>Applies the custom button size together with the correction for the toolbar's monitor.</summary>
     private void ApplyCaptureToolbarScale()
     {
-        double scale = _captureToolbarScaleFactor * _captureToolbarMonitorScale;
+        double scale = _captureToolbarScaleFactor * _captureToolbarMonitorScale * _toolbarFit;
         if (Math.Abs(scale - _appliedCaptureToolbarScale) < 0.001)
         {
             return;
@@ -1343,6 +1355,109 @@ public partial class RegionCaptureWindow : Window
 
         _appliedCaptureToolbarScale = scale;
         _captureToolbarScale.LayoutTransform = new ScaleTransform(scale, scale);
+    }
+
+    private void UpdateToolbarPlacementButton()
+    {
+        bool follow = _request?.RegionCaptureOptions.ToolbarFollowsSelection == true;
+        string action = follow ? Localization.Strings.RegionCaptureWindow_FixedToolbar :
+            Localization.Strings.RegionCaptureWindow_FollowSelection;
+        _toolbarPlacementButton.Classes.Set("active", follow);
+        ToolTip.SetTip(_toolbarPlacementButton, action);
+        AutomationProperties.SetName(_toolbarPlacementButton, action);
+    }
+
+    private void OnToolbarPlacementClick(object? sender, RoutedEventArgs e)
+    {
+        if (_request == null)
+        {
+            return;
+        }
+
+        RegionCaptureOptions options = _request.RegionCaptureOptions;
+        options.ToolbarFollowsSelection = !options.ToolbarFollowsSelection;
+        UpdateToolbarPlacementButton();
+        UpdateToolbarDock(restoreFixedPosition: !options.ToolbarFollowsSelection);
+        if (_regionToolActive)
+        {
+            UpdateHud(_lastPointerPoint);
+        }
+    }
+
+    private void UpdateToolbarDock(bool restoreFixedPosition = false)
+    {
+        if (FollowSelection && HasValidSelection() &&
+            _interaction is not (RegionInteraction.Creating or RegionInteraction.PendingHover))
+        {
+            _toolbarDocked = true;
+            _positionedCaptureToolbarSize = default;
+            PositionCaptureToolbar();
+        }
+        else if (_toolbarDocked || restoreFixedPosition)
+        {
+            _toolbarDocked = false;
+            _captureToolbarScale.MaxWidth = double.PositiveInfinity;
+            _toolbarFit = 1;
+            DrawingPoint cursor = CaptureHelpers.GetCursorPosition();
+            UpdateToolbarPosition(new PixelPoint(cursor.X, cursor.Y));
+        }
+    }
+
+    private void PositionToolbarAtSelection(double width, double height)
+    {
+        // The selection is in image pixels. The toolbar and monitor bounds are in window DIPs.
+        Rect selection = _regionOverlay.SelectionRectangle;
+        double scale = GetToolbarScale();
+        Point anchor = new(selection.Center.X, Math.Max(selection.Top, selection.Bottom - 1));
+        if (_request != null && Screens.All.Count > 1)
+        {
+            // On staggered monitors the midpoint can be in a gap in the virtual desktop.
+            DrawingRectangle desktop = _request.ScreenBounds;
+            PixelPoint point = new(desktop.X + (int)anchor.X, desktop.Y + (int)anchor.Y);
+            if (!Screens.All.Any(screen => screen.Bounds.Contains(point)))
+            {
+                PixelRect bounds = new(desktop.X + (int)selection.X, desktop.Y + (int)selection.Y,
+                    (int)selection.Width, (int)selection.Height);
+                Screen? screen = Screens.ScreenFromBounds(bounds) ?? Screens.Primary;
+                if (screen != null)
+                {
+                    anchor = new Point(screen.Bounds.Center.X - desktop.X, screen.Bounds.Center.Y - desktop.Y);
+                }
+            }
+        }
+
+        Rect area = GetMonitorBounds(anchor);
+        double monitorScale = GetMonitorScaleFactor(anchor);
+        double gap = 8 * monitorScale;
+        double inset = 5 * monitorScale;
+
+        // Keep the buttons usable on narrow snips and respect a user-chosen button size.
+        double naturalWidth = _annotationToolbar.DesiredSize.Width * _captureToolbarScaleFactor * monitorScale;
+        _captureToolbarMonitorScale = monitorScale;
+        _toolbarFit = naturalWidth > 0 && _request?.RegionCaptureOptions.UseCustomToolbarButtonSize == false
+            ? Math.Clamp(selection.Width / scale / naturalWidth, 0.86, 1) : 1;
+        // Let the toolbar's horizontal scroller handle overflow instead of shrinking custom buttons.
+        _captureToolbarScale.MaxWidth = Math.Max(1, area.Width - 2 * inset);
+        ApplyCaptureToolbarScale();
+
+        // LayoutUpdated also runs when a tool opens or closes the second row.
+        double below = area.Bottom - selection.Bottom / scale;
+        double above = selection.Top / scale - area.Top;
+        bool flip = below < height + gap + inset && above > below;
+        if (flip != _toolbarAboveSelection)
+        {
+            _toolbarAboveSelection = flip;
+            if (_regionToolActive)
+            {
+                UpdateSelectionInfo();
+            }
+        }
+        double top = _toolbarAboveSelection ? selection.Top / scale - gap - height : selection.Bottom / scale + gap;
+        double left = selection.Center.X / scale - width / 2;
+        double maxLeft = Math.Max(area.Left + inset, area.Right - width - inset);
+        double maxTop = Math.Max(area.Top + inset, area.Bottom - height - inset);
+        AvaloniaCanvas.SetLeft(_captureToolbar, Math.Clamp(left, area.Left + inset, maxLeft));
+        AvaloniaCanvas.SetTop(_captureToolbar, Math.Clamp(top, area.Top + inset, maxTop));
     }
 
     private void PositionCaptureToolbar()
@@ -1372,6 +1487,12 @@ public partial class RegionCaptureWindow : Window
 
         _positionedCaptureToolbarSize = new Size(toolbarWidth, toolbarHeight);
         _positionedCaptureToolbarClientSize = clientSize;
+        if (_toolbarDocked && !_draggingCaptureToolbar)
+        {
+            PositionToolbarAtSelection(toolbarWidth, toolbarHeight);
+            return;
+        }
+
         double maxLeft = Math.Max(0, ClientSize.Width - toolbarWidth);
         double maxTop = Math.Max(0, ClientSize.Height - toolbarHeight);
         AvaloniaCanvas.SetLeft(_captureToolbar, Math.Clamp(_captureToolbarCenterX - toolbarWidth / 2d, 0, maxLeft));
@@ -1391,6 +1512,12 @@ public partial class RegionCaptureWindow : Window
         if (e.ClickCount >= 2)
         {
             _draggingCaptureToolbar = false;
+            if (FollowSelection && HasValidSelection())
+            {
+                UpdateToolbarDock();
+                return;
+            }
+
             _request.RegionCaptureOptions.ToolbarPosition = DrawingPoint.Empty;
             DrawingPoint cursorPosition = CaptureHelpers.GetCursorPosition();
             UpdateToolbarPosition(new PixelPoint(cursorPosition.X, cursorPosition.Y));
@@ -1451,6 +1578,16 @@ public partial class RegionCaptureWindow : Window
         }
 
         _draggingCaptureToolbar = false;
+
+        if (FollowSelection && HasValidSelection())
+        {
+            // A deliberate drag should not snap back or change the user's saved fixed position.
+            _toolbarDocked = false;
+            _captureToolbarScale.MaxWidth = double.PositiveInfinity;
+            _toolbarFit = 1;
+            ApplyCaptureToolbarScale();
+            return;
+        }
 
         // Save where the toolbar ended up after clamping, not where the pointer was released.
         double scale = GetToolbarScale();
@@ -1718,6 +1855,10 @@ public partial class RegionCaptureWindow : Window
                 new Rect(0, 0, GetImageSize().Width, GetImageSize().Height))
         };
         _selectedCandidate = candidate;
+        if (_interaction is RegionInteraction.Moving or RegionInteraction.Resizing)
+        {
+            UpdateToolbarDock();
+        }
         if (_regionResizeNodeCanvas.IsVisible)
         {
             UpdateRegionResizeNodePositions();
@@ -1728,6 +1869,10 @@ public partial class RegionCaptureWindow : Window
     private void SetInteraction(RegionInteraction interaction)
     {
         _interaction = interaction;
+        if (_toolbarDocked && interaction is (RegionInteraction.Creating or RegionInteraction.PendingHover))
+        {
+            UpdateToolbarDock();
+        }
         _regionOverlay.IsSelectionPending = interaction == RegionInteraction.PendingHover;
         _regionOverlay.ShowHoverWithSelection = interaction == RegionInteraction.None && IsMultiRegionMode;
     }
@@ -1739,6 +1884,7 @@ public partial class RegionCaptureWindow : Window
         _selectedCandidate = null;
         _freehandPoints = null;
         _regionOverlay.Selection = default;
+        UpdateToolbarDock();
         SetRegionResizeNodesVisible(false);
         _selectionInfoPanel.IsVisible = false;
         UpdateHover(_lastPointerPoint);
@@ -1865,7 +2011,7 @@ public partial class RegionCaptureWindow : Window
         bool showMagnifier = IsMagnifierShown;
         bool showInfo = _request.RegionCaptureOptions.ShowInfo;
 
-        if (showMagnifier || showInfo)
+        if ((showMagnifier || showInfo) && (!_toolbarDocked || _interaction != RegionInteraction.None))
         {
             if (showMagnifier)
             {
@@ -2070,7 +2216,9 @@ public partial class RegionCaptureWindow : Window
         double panelWidth = baseWidth * panelScale;
         double panelHeight = baseHeight * panelScale;
         double y = selection.Bottom / scale + 8 * panelScale;
-        if (y + panelHeight > area.Bottom)
+        // Place the size label on the opposite side from a docked toolbar.
+        bool placeAbove = _toolbarDocked ? !_toolbarAboveSelection : y + panelHeight > area.Bottom;
+        if (placeAbove)
         {
             // Otherwise place it above the selection, on the monitor containing its top-left corner.
             anchor = new Point(selection.Left, selection.Top);
@@ -2078,7 +2226,13 @@ public partial class RegionCaptureWindow : Window
             panelScale = GetMonitorScaleFactor(anchor);
             panelWidth = baseWidth * panelScale;
             panelHeight = baseHeight * panelScale;
-            y = selection.Top / scale - panelHeight;
+            y = selection.Top / scale - panelHeight - (_toolbarDocked ? 8 * panelScale : 0);
+        }
+
+        if (_toolbarDocked && (y < area.Top || y + panelHeight > area.Bottom))
+        {
+            _selectionInfoPanel.IsVisible = false;
+            return;
         }
 
         double x = Math.Clamp(left, area.Left, Math.Max(area.Left, area.Right - panelWidth));

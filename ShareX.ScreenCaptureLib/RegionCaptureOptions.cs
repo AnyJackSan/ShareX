@@ -52,6 +52,7 @@ namespace ShareX.ScreenCaptureLib
         public bool DimAllExceptSelection = false;
         public List<ImageEditorToolbarItemOptions> ToolbarItems = new List<ImageEditorToolbarItemOptions>();
         public bool CompactToolbar = false;
+        public bool ToolbarFollowsSelection = false;
         // When enabled, the region capture toolbar is scaled so its buttons are this many pixels tall.
         public bool UseCustomToolbarButtonSize = false;
         public int ToolbarButtonSize = 32;

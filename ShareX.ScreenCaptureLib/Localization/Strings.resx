@@ -440,6 +440,14 @@
     <value>Ellipse region</value>
     <comment>Region capture toolbar tool that selects an ellipse or circle shaped region.</comment>
   </data>
+  <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
+    <value>Return toolbar to fixed position</value>
+    <comment>Tooltip for switching the capture toolbar back to its fixed screen position.</comment>
+  </data>
+  <data name="RegionCaptureWindow_FollowSelection" xml:space="preserve">
+    <value>Move toolbar with selection</value>
+    <comment>Tooltip for making the capture toolbar follow the selected region.</comment>
+  </data>
   <data name="RegionCaptureWindow_FreehandRegion" xml:space="preserve">
     <value>Freehand region</value>
     <comment>Region capture toolbar tool that selects a region drawn freehand, like a lasso.</comment>
