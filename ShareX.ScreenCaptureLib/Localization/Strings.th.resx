@@ -430,6 +430,9 @@
   <data name="Pause" xml:space="preserve">
     <value>หยุดชั่วคราว</value>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>ยืนยันการจับภาพ (Enter)</value>
+  </data>
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>พื้นที่วงรี</value>
   </data>

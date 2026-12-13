@@ -430,6 +430,9 @@
   <data name="Pause" xml:space="preserve">
     <value>Duraklat</value>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>Yakalamayı onayla (Enter)</value>
+  </data>
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>Elips bölge</value>
   </data>

@@ -113,6 +113,7 @@ public partial class RegionCaptureWindow : Window
     private Size _positionedCaptureToolbarSize;
     private Size _positionedCaptureToolbarClientSize;
     private Button _toolbarPlacementButton = null!;
+    private Button _confirmSelectionButton = null!;
     private bool CanDockToolbar => _request?.EnableAnnotations == true && !IsQuickCapture && !IsMultiRegionMode;
     private bool FollowSelection => CanDockToolbar && _request?.RegionCaptureOptions.ToolbarFollowsSelection == true;
     private bool _toolbarDocked;
@@ -368,6 +369,7 @@ public partial class RegionCaptureWindow : Window
         _regionTransform = this.FindControl<LayoutTransformControl>("RegionTransform")!;
         _captureToolbar = this.FindControl<Grid>("CaptureToolbar")!;
         _toolbarPlacementButton = this.FindControl<Button>("ToolbarPlacementButton")!;
+        _confirmSelectionButton = this.FindControl<Button>("ConfirmSelectionButton")!;
         _captureToolbar.LayoutUpdated += OnCaptureToolbarLayoutUpdated;
         _captureToolbarScale = this.FindControl<LayoutTransformControl>("CaptureToolbarScale")!;
         _annotationToolbar = this.FindControl<AnnotationToolbar>("CaptureAnnotationToolbar")!;
@@ -415,6 +417,7 @@ public partial class RegionCaptureWindow : Window
         _annotationToolbar.IsVisible = _request.EnableAnnotations;
         // Quick capture completes on release and multiple regions have no single anchor.
         _toolbarPlacementButton.IsVisible = CanDockToolbar;
+        _confirmSelectionButton.IsVisible = CanDockToolbar;
         UpdateToolbarPlacementButton();
         _annotationToolbar.ShowToolOptions = false;
 
@@ -1357,6 +1360,20 @@ public partial class RegionCaptureWindow : Window
         _captureToolbarScale.LayoutTransform = new ScaleTransform(scale, scale);
     }
 
+    private void OnConfirmSelectionClick(object? sender, RoutedEventArgs e)
+    {
+        // Do not let TryCompleteSelection fall back to a hovered window when there is no selection.
+        if (_closing || _request == null || _viewModel?.IsModalOpen == true ||
+            _interaction != RegionInteraction.None || !HasValidSelection())
+        {
+            return;
+        }
+
+        // Commit an in-place text edit before taking the same snapshot as Enter.
+        _confirmSelectionButton.Focus();
+        e.Handled = TryCompleteSelection();
+    }
+
     private void UpdateToolbarPlacementButton()
     {
         bool follow = _request?.RegionCaptureOptions.ToolbarFollowsSelection == true;
@@ -1432,7 +1449,8 @@ public partial class RegionCaptureWindow : Window
         double inset = 5 * monitorScale;
 
         // Keep the buttons usable on narrow snips and respect a user-chosen button size.
-        double naturalWidth = _annotationToolbar.DesiredSize.Width * _captureToolbarScaleFactor * monitorScale;
+        double naturalWidth = (_annotationToolbar.DesiredSize.Width + _confirmSelectionButton.DesiredSize.Width)
+            * _captureToolbarScaleFactor * monitorScale;
         _captureToolbarMonitorScale = monitorScale;
         _toolbarFit = naturalWidth > 0 && _request?.RegionCaptureOptions.UseCustomToolbarButtonSize == false
             ? Math.Clamp(selection.Width / scale / naturalWidth, 0.86, 1) : 1;
@@ -1855,6 +1873,7 @@ public partial class RegionCaptureWindow : Window
                 new Rect(0, 0, GetImageSize().Width, GetImageSize().Height))
         };
         _selectedCandidate = candidate;
+        _confirmSelectionButton.IsEnabled = HasValidSelection();
         if (_interaction is RegionInteraction.Moving or RegionInteraction.Resizing)
         {
             UpdateToolbarDock();
@@ -1884,6 +1903,7 @@ public partial class RegionCaptureWindow : Window
         _selectedCandidate = null;
         _freehandPoints = null;
         _regionOverlay.Selection = default;
+        _confirmSelectionButton.IsEnabled = false;
         UpdateToolbarDock();
         SetRegionResizeNodesVisible(false);
         _selectionInfoPanel.IsVisible = false;

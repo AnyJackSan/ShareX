@@ -536,6 +536,9 @@ namespace ShareX.ScreenCaptureLib.Localization {
         public static string RegionCaptureWindow_FreehandRegion {
             get { return ResourceManager.GetString("RegionCaptureWindow_FreehandRegion", resourceCulture); }
         }
+        public static string RegionCaptureWindow_ConfirmSelection {
+            get { return ResourceManager.GetString("RegionCaptureWindow_ConfirmSelection", resourceCulture); }
+        }
         public static string RegionCaptureWindow_FixedToolbar {
             get { return ResourceManager.GetString("RegionCaptureWindow_FixedToolbar", resourceCulture); }
         }

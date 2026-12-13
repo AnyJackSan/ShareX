@@ -430,6 +430,9 @@
   <data name="Pause" xml:space="preserve">
     <value>مکث</value>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>تأیید ثبت تصویر (Enter)</value>
+  </data>
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>ناحیه بیضی</value>
   </data>

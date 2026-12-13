@@ -430,6 +430,9 @@
   <data name="Pause" xml:space="preserve">
     <value>रोकें</value>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>कैप्चर की पुष्टि करें (Enter)</value>
+  </data>
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>दीर्घवृत्त क्षेत्र</value>
   </data>

@@ -440,6 +440,9 @@
     <value>Ellipse region</value>
     <comment>Region capture toolbar tool that selects an ellipse or circle shaped region.</comment>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>Confirm capture (Enter)</value>
+  </data>
   <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
     <value>Return toolbar to fixed position</value>
     <comment>Tooltip for switching the capture toolbar back to its fixed screen position.</comment>

@@ -133,34 +133,53 @@
                   MaxWidth="{Binding Bounds.Width, RelativeSource={RelativeSource AncestorType=Window}}">
                 <!-- Scales the whole toolbar when a custom toolbar button size is set. -->
                 <LayoutTransformControl x:Name="CaptureToolbarScale">
-                    <editorControls:AnnotationToolbar x:Name="CaptureAnnotationToolbar"
-                                                      MainToolbarBorderThickness="1"
-                                                      MainToolbarCornerRadius="0,0,4,4"
-                                                      ShowEditingActions="False">
-                        <editorControls:AnnotationToolbar.MainToolbarLeadingContent>
-                            <StackPanel Classes="toolbar-row">
-                                <Border x:Name="ToolbarDragHandle"
-                                        Classes="toolbar-drag-handle"
-                                        Cursor="SizeAll"
-                                        PointerPressed="OnToolbarDragHandlePointerPressed"
-                                        PointerMoved="OnToolbarDragHandlePointerMoved"
-                                        PointerReleased="OnToolbarDragHandlePointerReleased"
-                                        PointerCaptureLost="OnToolbarDragHandlePointerCaptureLost"
-                                        ToolTip.Tip="{x:Static localization:Strings.RegionCaptureWindow_MoveToolbar}"
-                                        AutomationProperties.Name="{x:Static localization:Strings.RegionCaptureWindow_MoveToolbar}">
-                                    <Path Data="M0,0h2v2h-2z M4,0h2v2h-2z M0,4h2v2h-2z M4,4h2v2h-2z M0,8h2v2h-2z M4,8h2v2h-2z M0,12h2v2h-2z M4,12h2v2h-2z"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
-                                </Border>
-                                <Button x:Name="ToolbarPlacementButton"
-                                        Classes="toolbar-button"
-                                        Focusable="False"
-                                        Click="OnToolbarPlacementClick">
-                                    <iconControls:IconPresenter Icon="{x:Static icons:AppIcons.Toolbar}"/>
-                                </Button>
-                            </StackPanel>
-                        </editorControls:AnnotationToolbar.MainToolbarLeadingContent>
-                    </editorControls:AnnotationToolbar>
+                    <DockPanel>
+                        <!-- Keep confirmation reachable even when the annotation row scrolls. -->
+                        <Button x:Name="ConfirmSelectionButton"
+                                DockPanel.Dock="Right"
+                                Classes="task-mode-button success"
+                                Width="46" Height="44"
+                                VerticalAlignment="Top"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                CornerRadius="5" Padding="0" Margin="4,0,0,0"
+                                IsEnabled="False"
+                                ToolTip.Tip="{x:Static localization:Strings.RegionCaptureWindow_ConfirmSelection}"
+                                AutomationProperties.Name="{x:Static localization:Strings.RegionCaptureWindow_ConfirmSelection}"
+                                Click="OnConfirmSelectionClick">
+                            <iconControls:IconPresenter Icon="{x:Static icons:AppIcons.Check}"
+                                                        FontSize="25"
+                                                        Foreground="{DynamicResource ShareX.Brush.TaskMode.Foreground}"/>
+                        </Button>
+                        <editorControls:AnnotationToolbar x:Name="CaptureAnnotationToolbar"
+                                                          MainToolbarBorderThickness="1"
+                                                          MainToolbarCornerRadius="0,0,4,4"
+                                                          ShowEditingActions="False">
+                            <editorControls:AnnotationToolbar.MainToolbarLeadingContent>
+                                <StackPanel Classes="toolbar-row">
+                                    <Border x:Name="ToolbarDragHandle"
+                                            Classes="toolbar-drag-handle"
+                                            Cursor="SizeAll"
+                                            PointerPressed="OnToolbarDragHandlePointerPressed"
+                                            PointerMoved="OnToolbarDragHandlePointerMoved"
+                                            PointerReleased="OnToolbarDragHandlePointerReleased"
+                                            PointerCaptureLost="OnToolbarDragHandlePointerCaptureLost"
+                                            ToolTip.Tip="{x:Static localization:Strings.RegionCaptureWindow_MoveToolbar}"
+                                            AutomationProperties.Name="{x:Static localization:Strings.RegionCaptureWindow_MoveToolbar}">
+                                        <Path Data="M0,0h2v2h-2z M4,0h2v2h-2z M0,4h2v2h-2z M4,4h2v2h-2z M0,8h2v2h-2z M4,8h2v2h-2z M0,12h2v2h-2z M4,12h2v2h-2z"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Button x:Name="ToolbarPlacementButton"
+                                            Classes="toolbar-button"
+                                            Focusable="False"
+                                            Click="OnToolbarPlacementClick">
+                                        <iconControls:IconPresenter Icon="{x:Static icons:AppIcons.Toolbar}"/>
+                                    </Button>
+                                </StackPanel>
+                            </editorControls:AnnotationToolbar.MainToolbarLeadingContent>
+                        </editorControls:AnnotationToolbar>
+                    </DockPanel>
                 </LayoutTransformControl>
             </Grid>
         </Canvas>

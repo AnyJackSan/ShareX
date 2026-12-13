@@ -430,6 +430,9 @@
   <data name="Pause" xml:space="preserve">
     <value>暫停</value>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>確認擷取（Enter）</value>
+  </data>
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>橢圓區域</value>
   </data>

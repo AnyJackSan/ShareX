@@ -430,6 +430,9 @@
   <data name="Pause" xml:space="preserve">
     <value>Pauza</value>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>Potwierdź przechwycenie (Enter)</value>
+  </data>
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>Region eliptyczny</value>
   </data>

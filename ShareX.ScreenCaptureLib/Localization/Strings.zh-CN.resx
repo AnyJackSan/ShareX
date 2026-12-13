@@ -433,6 +433,9 @@
   <data name="RegionCaptureWindow_EllipseRegion" xml:space="preserve">
     <value>区域：椭圆</value>
   </data>
+  <data name="RegionCaptureWindow_ConfirmSelection" xml:space="preserve">
+    <value>确认截图（Enter）</value>
+  </data>
   <data name="RegionCaptureWindow_FixedToolbar" xml:space="preserve">
     <value>切换为固定位置（默认顶部）</value>
   </data>
